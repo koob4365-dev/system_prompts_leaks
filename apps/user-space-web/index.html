@@ -138,12 +138,16 @@
       font-family: ui-monospace, monospace;
       padding: 0.65rem 0.75rem;
       outline: none;
+      resize: vertical;
+      min-height: 2.75rem;
+      max-height: 28vh;
+      line-height: 1.35;
     }
     #user-input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
-  #btn-send, #btn-copy {
+  #btn-send, #btn-copy, #btn-undo {
     flex-shrink: 0;
     border: none;
     border-radius: 8px;
@@ -163,6 +167,25 @@
     color: var(--muted);
     z-index: 5;
   }
+  #safe-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 8;
+    margin: 0;
+    padding: 0.45rem 1rem;
+    font-size: 0.72rem;
+    text-align: center;
+    background: rgba(251, 191, 36, 0.15);
+    border-bottom: 1px solid var(--line);
+    color: var(--cover);
+    display: none;
+  }
+  body.safe-edit #safe-banner { display: block; }
+  body.safe-edit #cover-layer { padding-top: 2.25rem; }
+  #btn-undo { background: #334155; color: #e2e8f0; }
+  #btn-send.safe-muted { background: #475569; color: #e2e8f0; }
   </style>
 </head>
 <body>
@@ -188,20 +211,24 @@
     <p id="goal-line" style="margin:0;color:var(--muted);line-height:1.35;"></p>
   </aside>
 
+  <p id="safe-banner">Localhost safe edit · see every key on the cover · draft saved here · Copy when ready (Enter won't send)</p>
   <p id="status"></p>
 
   <form id="input-bar" autocomplete="off">
     <span id="prompt-char">&gt;</span>
-    <input
+    <textarea
       id="user-input"
-      type="text"
-      enterkeyhint="send"
+      rows="2"
+      enterkeyhint="done"
       autocomplete="off"
-      autocapitalize="sentences"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="true"
       placeholder="Type here — words cover the screen above"
       autofocus
-    />
+    ></textarea>
     <button type="submit" id="btn-send">Enter</button>
+    <button type="button" id="btn-undo">Undo</button>
     <button type="button" id="btn-copy">Copy</button>
   </form>
 
@@ -234,12 +261,43 @@
         var goalEl = document.getElementById("goal-line");
         if (goalEl) goalEl.textContent = goal;
       }
+      var spaceMode = (params.get("mode") || "localhost").toLowerCase();
+      var safeEdit = spaceMode === "localhost" || spaceMode === "file";
+      if (safeEdit) document.body.classList.add("safe-edit");
       var cover = document.getElementById("cover-text");
       var input = document.getElementById("user-input");
       var status = document.getElementById("status");
       var storageKey = "user-space-cover-v1";
+      var draftKey = "user-space-draft-v1";
       var watcherDot = document.getElementById("watcher-dot");
       var blinkTimer = null;
+      var undoStack = [];
+      var undoPos = -1;
+      var undoTimer = null;
+
+      function pushUndo(val) {
+        if (undoPos >= 0 && undoStack[undoPos] === val) return;
+        undoStack = undoStack.slice(0, undoPos + 1);
+        undoStack.push(val);
+        if (undoStack.length > 80) undoStack.shift();
+        undoPos = undoStack.length - 1;
+      }
+
+      function applyUndoRedo(dir) {
+        var next = undoPos + dir;
+        if (next < 0 || next >= undoStack.length) return;
+        undoPos = next;
+        input.value = undoStack[undoPos];
+        setCover(input.value);
+        status.textContent = dir < 0 ? "Undo" : "Redo";
+      }
+
+      var btnSend = document.getElementById("btn-send");
+      if (safeEdit && btnSend) {
+        btnSend.textContent = "Copy";
+        btnSend.classList.add("safe-muted");
+        btnSend.type = "button";
+      }
 
       function pulseWatcher() {
         if (!watcherDot) return;
@@ -264,7 +322,10 @@
           cover.textContent = text;
           cover.classList.remove("empty");
         }
-        try { localStorage.setItem(storageKey, text); } catch (e) {}
+        try {
+          localStorage.setItem(storageKey, text);
+          localStorage.setItem(draftKey, text);
+        } catch (e) {}
       }
 
       var list = document.getElementById("ai-vars");
@@ -275,44 +336,74 @@
       });
 
       var saved = "";
-      try { saved = localStorage.getItem(storageKey) || ""; } catch (e) {}
+      try { saved = localStorage.getItem(draftKey) || localStorage.getItem(storageKey) || ""; } catch (e) {}
       if (saved) {
         input.value = saved;
         setCover(saved);
+        pushUndo(saved);
       } else {
         setCover("");
         input.placeholder = boot + " — type your message here";
+        pushUndo("");
+      }
+      if (safeEdit) {
+        status.textContent = "Safe edit on — fix keys in the box; top mirror shows exactly what you typed.";
       }
 
       input.addEventListener("input", function () {
         setCover(input.value);
         pulseWatcher();
+        if (undoTimer) clearTimeout(undoTimer);
+        var snapshot = input.value;
+        undoTimer = setTimeout(function () { pushUndo(snapshot); }, 400);
       });
 
-      document.getElementById("input-bar").addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        var text = input.value.trim();
-        if (!text) return;
-        setCover(text);
-        status.textContent = "Ready to paste into Cursor chat · " + new Date().toLocaleString();
-        try {
-          navigator.clipboard.writeText(text);
-          status.textContent += " (copied)";
-        } catch (e) {
-          status.textContent += " (copy failed — use Copy button)";
+      input.addEventListener("keydown", function (ev) {
+        if (safeEdit && ev.key === "Enter" && !ev.shiftKey) {
+          ev.preventDefault();
+          status.textContent = "Enter won't copy in localhost — edit more or tap Copy.";
+          return;
+        }
+        if (ev.ctrlKey && ev.key === "z" && !ev.shiftKey) {
+          ev.preventDefault();
+          applyUndoRedo(-1);
+          return;
+        }
+        if ((ev.ctrlKey && ev.key === "y") || (ev.ctrlKey && ev.shiftKey && ev.key === "z")) {
+          ev.preventDefault();
+          applyUndoRedo(1);
         }
       });
 
-      document.getElementById("btn-copy").addEventListener("click", function () {
+      function copyToClipboard() {
         var text = input.value;
         if (!text) return;
         setCover(text);
+        status.textContent = "Ready to paste into Cursor chat · " + new Date().toLocaleString();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
-            status.textContent = "Copied to clipboard · " + new Date().toLocaleString();
+            status.textContent += " (copied)";
+          }).catch(function () {
+            status.textContent += " (copy failed — select text manually)";
           });
         }
+      }
+
+      document.getElementById("input-bar").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (safeEdit) return;
+        copyToClipboard();
       });
+
+      if (safeEdit && btnSend) {
+        btnSend.addEventListener("click", copyToClipboard);
+      }
+
+      document.getElementById("btn-undo").addEventListener("click", function () {
+        applyUndoRedo(-1);
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", copyToClipboard);
 
       window.addEventListener("focus", function () { input.focus(); });
     })();
