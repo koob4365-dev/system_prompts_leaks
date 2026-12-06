@@ -147,7 +147,7 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
-  #btn-send, #btn-copy, #btn-undo {
+  #btn-send, #btn-copy, #btn-cover, #btn-undo {
     flex-shrink: 0;
     border: none;
     border-radius: 8px;
@@ -185,6 +185,7 @@
   body.safe-edit #safe-banner { display: block; }
   body.safe-edit #cover-layer { padding-top: 2.25rem; }
   #btn-undo { background: #334155; color: #e2e8f0; }
+  #btn-cover { background: #334155; color: #e2e8f0; }
   #btn-send.safe-muted { background: #475569; color: #e2e8f0; }
   </style>
 </head>
@@ -211,7 +212,7 @@
     <p id="goal-line" style="margin:0;color:var(--muted);line-height:1.35;"></p>
   </aside>
 
-  <p id="safe-banner">Localhost safe edit · see every key on the cover · draft saved here · Copy when ready (Enter won't send)</p>
+  <p id="safe-banner">Localhost safe edit · bottom box is draft only · top output updates on Cover or Copy · Enter won't send</p>
   <p id="status"></p>
 
   <form id="input-bar" autocomplete="off">
@@ -224,11 +225,12 @@
       autocapitalize="off"
       autocorrect="off"
       spellcheck="true"
-      placeholder="Type here — words cover the screen above"
+      placeholder="Draft here — top output is not changed until Cover or Copy"
       autofocus
     ></textarea>
     <button type="submit" id="btn-send">Enter</button>
     <button type="button" id="btn-undo">Undo</button>
+    <button type="button" id="btn-cover">Cover</button>
     <button type="button" id="btn-copy">Copy</button>
   </form>
 
@@ -267,7 +269,7 @@
       var cover = document.getElementById("cover-text");
       var input = document.getElementById("user-input");
       var status = document.getElementById("status");
-      var storageKey = "user-space-cover-v1";
+      var outputKey = "user-space-output-v1";
       var draftKey = "user-space-draft-v1";
       var watcherDot = document.getElementById("watcher-dot");
       var blinkTimer = null;
@@ -288,8 +290,8 @@
         if (next < 0 || next >= undoStack.length) return;
         undoPos = next;
         input.value = undoStack[undoPos];
-        setCover(input.value);
-        status.textContent = dir < 0 ? "Undo" : "Redo";
+        saveDraft(input.value);
+        status.textContent = dir < 0 ? "Undo (draft)" : "Redo (draft)";
       }
 
       var btnSend = document.getElementById("btn-send");
@@ -314,18 +316,26 @@
         }, 500);
       }
 
-      function setCover(text) {
+      function saveDraft(text) {
+        try { localStorage.setItem(draftKey, text); } catch (e) {}
+      }
+
+      function setCoverOutput(text) {
         if (!text) {
-          cover.textContent = boot + " — start typing";
+          cover.textContent = boot + " — output (use Cover or Copy)";
           cover.classList.add("empty");
         } else {
           cover.textContent = text;
           cover.classList.remove("empty");
         }
-        try {
-          localStorage.setItem(storageKey, text);
-          localStorage.setItem(draftKey, text);
-        } catch (e) {}
+        try { localStorage.setItem(outputKey, text); } catch (e) {}
+      }
+
+      function commitDraftToCover() {
+        var text = input.value;
+        setCoverOutput(text);
+        pulseWatcher();
+        status.textContent = "Output updated on cover (draft unchanged below).";
       }
 
       var list = document.getElementById("ai-vars");
@@ -335,24 +345,30 @@
         list.appendChild(li);
       });
 
-      var saved = "";
-      try { saved = localStorage.getItem(draftKey) || localStorage.getItem(storageKey) || ""; } catch (e) {}
-      if (saved) {
-        input.value = saved;
-        setCover(saved);
-        pushUndo(saved);
+      var draft = "";
+      var output = "";
+      try {
+        draft = localStorage.getItem(draftKey) || "";
+        output = localStorage.getItem(outputKey) || "";
+      } catch (e) {}
+      if (output) {
+        setCoverOutput(output);
       } else {
-        setCover("");
-        input.placeholder = boot + " — type your message here";
+        setCoverOutput("");
+      }
+      if (draft) {
+        input.value = draft;
+        pushUndo(draft);
+      } else {
+        input.placeholder = boot + " — draft here; output above stays until Cover/Copy";
         pushUndo("");
       }
       if (safeEdit) {
-        status.textContent = "Safe edit on — fix keys in the box; top mirror shows exactly what you typed.";
+        status.textContent = "Safe edit — typing only changes the draft; top output is not affected.";
       }
 
       input.addEventListener("input", function () {
-        setCover(input.value);
-        pulseWatcher();
+        saveDraft(input.value);
         if (undoTimer) clearTimeout(undoTimer);
         var snapshot = input.value;
         undoTimer = setTimeout(function () { pushUndo(snapshot); }, 400);
@@ -378,7 +394,8 @@
       function copyToClipboard() {
         var text = input.value;
         if (!text) return;
-        setCover(text);
+        setCoverOutput(text);
+        pulseWatcher();
         status.textContent = "Ready to paste into Cursor chat · " + new Date().toLocaleString();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
@@ -403,6 +420,7 @@
         applyUndoRedo(-1);
       });
 
+      document.getElementById("btn-cover").addEventListener("click", commitDraftToCover);
       document.getElementById("btn-copy").addEventListener("click", copyToClipboard);
 
       window.addEventListener("focus", function () { input.focus(); });
