@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>User Space · AI input</title>
+  <style>
+    :root {
+      --bg: #05080c;
+      --cover: #e2e8f0;
+      --muted: #64748b;
+      --line: #1e293b;
+      --accent: #38bdf8;
+      --panel: #0f172a;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--cover);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    /* Full-screen cover layer for mirrored words */
+    #cover-layer {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.25rem 5.5rem;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #cover-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    #cover-text {
+      flex: 1;
+      font-size: clamp(1.5rem, 5vw, 2.75rem);
+      font-weight: 600;
+      line-height: 1.25;
+      word-break: break-word;
+      white-space: pre-wrap;
+      align-content: center;
+      display: grid;
+      align-items: center;
+    }
+    #cover-text.empty {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: clamp(1rem, 3vw, 1.35rem);
+    }
+    #config-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(320px, 90vw);
+      max-height: 45vh;
+      overflow: auto;
+      background: rgba(15, 23, 42, 0.92);
+      border-left: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      z-index: 2;
+      pointer-events: auto;
+    }
+    #config-drawer h2 {
+      margin: 0 0 0.5rem;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    #config-drawer ul { margin: 0; padding-left: 1rem; color: var(--muted); }
+    #config-drawer .var { font-family: ui-monospace, monospace; color: var(--accent); }
+    /* Bottom keyboard row */
+    #input-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      background: var(--panel);
+      border-top: 2px solid var(--accent);
+      padding: 0.65rem 1rem  max(0.65rem, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    #prompt-char {
+      font-family: ui-monospace, monospace;
+      color: var(--accent);
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    #user-input {
+      flex: 1;
+      background: #020617;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--cover);
+      font-size: 1.1rem;
+      font-family: ui-monospace, monospace;
+      padding: 0.65rem 0.75rem;
+      outline: none;
+    }
+    #user-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+  #btn-send, #btn-copy {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #btn-send { background: var(--accent); color: #0f172a; }
+  #btn-copy { background: #334155; color: #e2e8f0; }
+  #status {
+    position: fixed;
+    bottom: 4.25rem;
+    left: 1rem;
+    right: 1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    z-index: 5;
+  }
+  </style>
+</head>
+<body>
+  <div aria-hidden="true" id="cover-layer">
+    <div id="cover-label">On screen · mirror of your keystrokes</div>
+    <div id="cover-text" class="empty"></div>
+  </div>
+
+  <aside id="config-drawer" aria-label="AI config">
+    <h2>AI config (names only)</h2>
+    <ul id="ai-vars"></ul>
+    <h2>Surfaces</h2>
+    <ul id="ai-stack">
+      <li>Cursor Cloud Agent</li>
+      <li>Cursor MCP (github, cloud)</li>
+      <li>Voice SendToCall when live</li>
+      <li>Leaks ref: Anthropic/claude-tag.md</li>
+    </ul>
+  </aside>
+
+  <p id="status"></p>
+
+  <form id="input-bar" autocomplete="off">
+    <span id="prompt-char">&gt;</span>
+    <input
+      id="user-input"
+      type="text"
+      enterkeyhint="send"
+      autocomplete="off"
+      autocapitalize="sentences"
+      placeholder="Type here — words cover the screen above"
+      autofocus
+    />
+    <button type="submit" id="btn-send">Enter</button>
+    <button type="button" id="btn-copy">Copy</button>
+  </form>
+
+  <script>
+    (function () {
+      var AI_VARS = [
+        "CURSOR_AGENT_URL",
+        "ANTHROPIC_API_KEY",
+        "OPENAI_API_KEY",
+        "GOOGLE_API_KEY",
+        "XAI_API_KEY",
+        "OPENROUTER_API_KEY",
+        "ANTIMETAL_API_KEY"
+      ];
+      var params = new URLSearchParams(window.location.search);
+      var boot = params.get("boot") || "Start User Space";
+      var cover = document.getElementById("cover-text");
+      var input = document.getElementById("user-input");
+      var status = document.getElementById("status");
+      var storageKey = "user-space-cover-v1";
+
+      function setCover(text) {
+        if (!text) {
+          cover.textContent = boot + " — start typing";
+          cover.classList.add("empty");
+        } else {
+          cover.textContent = text;
+          cover.classList.remove("empty");
+        }
+        try { localStorage.setItem(storageKey, text); } catch (e) {}
+      }
+
+      var list = document.getElementById("ai-vars");
+      AI_VARS.forEach(function (name) {
+        var li = document.createElement("li");
+        li.innerHTML = '<span class="var">' + name + "</span> · local UI only";
+        list.appendChild(li);
+      });
+
+      var saved = "";
+      try { saved = localStorage.getItem(storageKey) || ""; } catch (e) {}
+      if (saved) {
+        input.value = saved;
+        setCover(saved);
+      } else {
+        setCover("");
+        input.placeholder = boot + " — type your message here";
+      }
+
+      input.addEventListener("input", function () {
+        setCover(input.value);
+      });
+
+      document.getElementById("input-bar").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var text = input.value.trim();
+        if (!text) return;
+        setCover(text);
+        status.textContent = "Ready to paste into Cursor chat · " + new Date().toLocaleString();
+        try {
+          navigator.clipboard.writeText(text);
+          status.textContent += " (copied)";
+        } catch (e) {
+          status.textContent += " (copy failed — use Copy button)";
+        }
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", function () {
+        var text = input.value;
+        if (!text) return;
+        setCover(text);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            status.textContent = "Copied to clipboard · " + new Date().toLocaleString();
+          });
+        }
+      });
+
+      window.addEventListener("focus", function () { input.focus(); });
+    })();
+  </script>
+</body>
+</html>
