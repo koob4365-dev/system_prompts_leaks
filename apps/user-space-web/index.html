@@ -18,13 +18,15 @@
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
-      height: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--cover);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
+      overscroll-behavior: none;
     }
-    /* Full-screen cover layer for mirrored words */
+    /* Full-screen cover layer (custom start copy via ?boot=) for mirrored words */
     #cover-layer {
       position: fixed;
       inset: 0;
@@ -114,13 +116,16 @@
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 10;
+      z-index: 100;
       background: var(--panel);
       border-top: 2px solid var(--accent);
       padding: 0.65rem 1rem  max(0.65rem, env(safe-area-inset-bottom));
       display: flex;
       gap: 0.5rem;
       align-items: center;
+      pointer-events: auto;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     #prompt-char {
       font-family: ui-monospace, monospace;
@@ -134,14 +139,17 @@
       border: 1px solid var(--line);
       border-radius: 8px;
       color: var(--cover);
-      font-size: 1.1rem;
+      font-size: 16px;
       font-family: ui-monospace, monospace;
       padding: 0.65rem 0.75rem;
       outline: none;
-      resize: vertical;
+      resize: none;
       min-height: 2.75rem;
       max-height: 28vh;
       line-height: 1.35;
+      touch-action: manipulation;
+      -webkit-user-select: text;
+      user-select: text;
     }
     #user-input:focus {
       border-color: var(--accent);
@@ -166,6 +174,7 @@
     font-size: 0.75rem;
     color: var(--muted);
     z-index: 5;
+    pointer-events: none;
   }
   #safe-banner {
     position: fixed;
@@ -226,7 +235,7 @@
       autocorrect="off"
       spellcheck="true"
       placeholder="Draft here — top output is not changed until Cover or Copy"
-      autofocus
+      inputmode="text"
     ></textarea>
     <button type="submit" id="btn-send">Enter</button>
     <button type="button" id="btn-undo">Undo</button>
@@ -423,7 +432,25 @@
       document.getElementById("btn-cover").addEventListener("click", commitDraftToCover);
       document.getElementById("btn-copy").addEventListener("click", copyToClipboard);
 
-      window.addEventListener("focus", function () { input.focus(); });
+      var inputBar = document.getElementById("input-bar");
+      function focusDraft(ev) {
+        if (ev.target.closest("button")) return;
+        input.focus({ preventScroll: true });
+      }
+      inputBar.addEventListener("click", focusDraft);
+      inputBar.addEventListener("touchend", function (ev) {
+        focusDraft(ev);
+      }, { passive: true });
+
+      if (window.visualViewport) {
+        function syncKeyboardInset() {
+          var vv = window.visualViewport;
+          var inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+          inputBar.style.transform = inset ? "translateY(-" + inset + "px)" : "";
+        }
+        window.visualViewport.addEventListener("resize", syncKeyboardInset);
+        window.visualViewport.addEventListener("scroll", syncKeyboardInset);
+      }
     })();
   </script>
 </body>
