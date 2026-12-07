@@ -1,0 +1,343 @@
+{
+  "meta": {
+    "tool": "ooura-numerical-compare",
+    "mpmath_dps": 15
+  },
+  "basel_zeta2": [
+    {
+      "N_terms": 10,
+      "exact_zeta2": 1.6449340668482264,
+      "naive_sum": 1.5497677311665408,
+      "mpmath_partial_sum": 1.5497677311665408,
+      "abs_err_naive": 0.09516633568168564,
+      "abs_err_mpmath_partial": 0.09516633568168564
+    },
+    {
+      "N_terms": 100,
+      "exact_zeta2": 1.6449340668482264,
+      "naive_sum": 1.634983900184893,
+      "mpmath_partial_sum": 1.6349839001848923,
+      "abs_err_naive": 0.009950166663333482,
+      "abs_err_mpmath_partial": 0.009950166663334148
+    },
+    {
+      "N_terms": 1000,
+      "exact_zeta2": 1.6449340668482264,
+      "naive_sum": 1.6439345666815597,
+      "mpmath_partial_sum": 1.6439345666815615,
+      "abs_err_naive": 0.0009995001666667225,
+      "abs_err_mpmath_partial": 0.0009995001666649461
+    },
+    {
+      "N_terms": 10000,
+      "exact_zeta2": 1.6449340668482264,
+      "naive_sum": 1.6448340718480599,
+      "mpmath_partial_sum": 1.6448340718480652,
+      "abs_err_naive": 9.999500016655283e-05,
+      "abs_err_mpmath_partial": 9.999500016122376e-05
+    },
+    {
+      "N_terms": 100000,
+      "exact_zeta2": 1.6449340668482264,
+      "naive_sum": 1.6449240668982263,
+      "mpmath_partial_sum": 1.6449240668982423,
+      "abs_err_naive": 9.999950000061375e-06,
+      "abs_err_mpmath_partial": 9.999949984074163e-06
+    },
+    {
+      "N_terms": 1000000,
+      "exact_zeta2": 1.6449340668482264,
+      "naive_sum": 1.6449330668487265,
+      "mpmath_partial_sum": 1.64493306684877,
+      "abs_err_naive": 9.99999499873283e-07,
+      "abs_err_mpmath_partial": 9.999994563525405e-07
+    }
+  ],
+  "pi_double_agm": {
+    "ooura_modified_agm_pi": 3.1415926535897944,
+    "classical_agm_pi": 3.141592653589794,
+    "abs_err_ooura": 1.3322676295501878e-15,
+    "abs_err_classical": 8.881784197001252e-16
+  },
+  "pi_mpmath": {
+    "mpmath_pi": 3.141592653589793,
+    "math_pi": 3.141592653589793
+  },
+  "pi_fft_mp_runs": [
+    {
+      "nfft_requested": 256,
+      "returncode": 0,
+      "digits_claimed": 1536,
+      "stdout_tail": [
+        "precision= 1392",
+        "precision= 2784",
+        "writing pi.dat...",
+        "floating point operation: 819200 op.",
+        "execution time: 0 sec. (real time)"
+      ],
+      "stderr": null
+    },
+    {
+      "nfft_requested": 1024,
+      "returncode": 0,
+      "digits_claimed": 6144,
+      "stdout_tail": [
+        "precision= 5592",
+        "precision= 11160",
+        "writing pi.dat...",
+        "floating point operation: 5.12e+06 op.",
+        "execution time: 0 sec. (real time)"
+      ],
+      "stderr": null
+    },
+    {
+      "nfft_requested": 4096,
+      "returncode": 0,
+      "digits_claimed": 20480,
+      "stdout_tail": [
+        "precision= 11160",
+        "precision= 22340",
+        "writing pi.dat...",
+        "floating point operation: 2.94912e+07 op.",
+        "execution time: 0 sec. (real time)"
+      ],
+      "stderr": null
+    }
+  ],
+  "integrals": [
+    {
+      "id": "I1",
+      "desc": "int_0^1 1/sqrt(x)",
+      "exact": 2.0,
+      "ooura": {
+        "id": "I1",
+        "ooura_value": 1.9999999999999991,
+        "ooura_reported_err": 3.999895178532041e-15,
+        "n_eval": 64
+      },
+      "ooura_abs_err": 8.881784197001252e-16,
+      "scipy_quad": 1.9999999999999984,
+      "scipy_quad_note": null,
+      "scipy_quad_abs_err": 1.5543122344752192e-15,
+      "trapezoid_51": 1.725479443273135,
+      "simpson_51": 1.7205992114551463,
+      "trap_simpson_note_51": null,
+      "trapezoid_51_abs_err": 0.27452055672686493,
+      "simpson_51_abs_err": 0.27940078854485373,
+      "trapezoid_201": 1.8617262228422402,
+      "simpson_201": 1.8592609275536385,
+      "trap_simpson_note_201": null,
+      "trapezoid_201_abs_err": 0.1382737771577598,
+      "simpson_201_abs_err": 0.14073907244636152,
+      "trapezoid_2001": 1.9561760847838257,
+      "simpson_2001": 1.9553944222590998,
+      "trap_simpson_note_2001": null,
+      "trapezoid_2001_abs_err": 0.04382391521617435,
+      "simpson_2001_abs_err": 0.04460557774090024
+    },
+    {
+      "id": "I2",
+      "desc": "int_0^2 sqrt(4-x^2)",
+      "exact": 3.141592653589793,
+      "ooura": {
+        "id": "I2",
+        "ooura_value": 3.141592653589791,
+        "ooura_reported_err": 6.28318530349848e-15,
+        "n_eval": 54
+      },
+      "ooura_abs_err": 2.220446049250313e-15,
+      "scipy_quad": 3.1415926535897922,
+      "scipy_quad_note": null,
+      "scipy_quad_abs_err": 8.881784197001252e-16,
+      "trapezoid_51": 3.0599419271702213,
+      "simpson_51": 3.0619043022243244,
+      "trap_simpson_note_51": null,
+      "trapezoid_51_abs_err": 0.08165072641957183,
+      "simpson_51_abs_err": 0.0796883513654687,
+      "trapezoid_201": 3.121279668599273,
+      "simpson_201": 3.1215310444146875,
+      "trap_simpson_note_201": null,
+      "trapezoid_201_abs_err": 0.020312984990519922,
+      "simpson_201_abs_err": 0.020061609175105577,
+      "trapezoid_2001": 3.1395805153915264,
+      "simpson_2001": 3.1395885223443942,
+      "trap_simpson_note_2001": null,
+      "trapezoid_2001_abs_err": 0.002012138198266733,
+      "simpson_2001_abs_err": 0.002004131245398888
+    },
+    {
+      "id": "I3",
+      "desc": "int_0^inf 1/(1+x^2)",
+      "exact": 1.5707963267948966,
+      "ooura": {
+        "id": "I3",
+        "ooura_value": 1.5707963267948961,
+        "ooura_reported_err": 3.1415926533796136e-15,
+        "n_eval": 55
+      },
+      "ooura_abs_err": 4.440892098500626e-16,
+      "scipy_quad_0_to_100": 1.5607966601082435,
+      "scipy_quad_0_to_100_note": null,
+      "scipy_quad_0_to_100_abs_err": 0.009999666686653086,
+      "scipy_quad_0_to_10000": 1.5706963267952303,
+      "scipy_quad_0_to_10000_note": null,
+      "scipy_quad_0_to_10000_abs_err": 9.999999966625595e-05,
+      "scipy_quad_0_to_1e+06": -1.0000000677547463e-06,
+      "scipy_quad_0_to_1e+06_note": "The integral is probably divergent, or slowly convergent.",
+      "scipy_quad_0_to_1e+06_abs_err": 1.5707973267949644,
+      "mpmath_quad_inf": 1.5707963267948966,
+      "mpmath_quad_inf_abs_err": 0.0
+    },
+    {
+      "id": "I4",
+      "desc": "int_0^inf exp(-x)/sqrt(x)",
+      "exact": 1.7724538509055159,
+      "ooura": {
+        "id": "I4",
+        "ooura_value": 1.772453850905516,
+        "ooura_reported_err": 7.08977670480231e-15,
+        "n_eval": 108
+      },
+      "ooura_abs_err": 2.220446049250313e-16,
+      "scipy_quad_0_to_100": 1.772453850905567,
+      "scipy_quad_0_to_100_note": null,
+      "scipy_quad_0_to_100_abs_err": 5.10702591327572e-14,
+      "scipy_quad_0_to_10000": 1.7724538509048724,
+      "scipy_quad_0_to_10000_note": null,
+      "scipy_quad_0_to_10000_abs_err": 6.434852650727407e-13,
+      "scipy_quad_0_to_1e+06": 0.0,
+      "scipy_quad_0_to_1e+06_note": null,
+      "scipy_quad_0_to_1e+06_abs_err": 1.7724538509055159,
+      "mpmath_quad_inf": 1.772453850490345,
+      "mpmath_quad_inf_abs_err": 4.151707866384413e-10
+    },
+    {
+      "id": "I5",
+      "desc": "int_0^inf sin(x)/x",
+      "exact": 1.5707963267948966,
+      "ooura": {
+        "id": "I5",
+        "ooura_value": 1.5707963267948972,
+        "ooura_reported_err": 6.638903747798592e-15,
+        "n_eval": 119
+      },
+      "ooura_abs_err": 6.661338147750939e-16,
+      "scipy_quad_0_to_100": 1.562225466889057,
+      "scipy_quad_0_to_100_note": null,
+      "scipy_quad_0_to_100_abs_err": 0.008570859905839612,
+      "scipy_quad_0_to_10000": 1.5676265015841653,
+      "scipy_quad_0_to_10000_note": "The maximum number of subdivisions (400) has been achieved.\n  If increasing the limit yields no improvement it is advised to analyze \n  the integrand in order to determine the difficulties.  If the position of a \n  local difficulty can be determined (singularity, discontinuity) one will \n  probably gain from splitting up the interval and calling the integrator \n  on the subranges.  Perhaps a special-purpose integrator should be used.",
+      "scipy_quad_0_to_10000_abs_err": 0.0031698252107312808,
+      "scipy_quad_0_to_1e+06": 0.27987885034356597,
+      "scipy_quad_0_to_1e+06_note": "The integral is probably divergent, or slowly convergent.",
+      "scipy_quad_0_to_1e+06_abs_err": 1.2909174764513307,
+      "mpmath_quad_inf": 0.2692540173533407,
+      "mpmath_quad_inf_abs_err": 1.301542309441556
+    },
+    {
+      "id": "I6",
+      "desc": "int_0^inf cos(x)/sqrt(x)",
+      "exact": 1.2533141373155001,
+      "ooura": {
+        "id": "I6",
+        "ooura_value": 1.253314137315503,
+        "ooura_reported_err": 2.874718887779371e-14,
+        "n_eval": 128
+      },
+      "ooura_abs_err": 2.886579864025407e-15,
+      "scipy_quad_0_to_100": 1.2022503696268942,
+      "scipy_quad_0_to_100_note": null,
+      "scipy_quad_0_to_100_abs_err": 0.05106376768860588,
+      "scipy_quad_0_to_10000": 0.9598377716331253,
+      "scipy_quad_0_to_10000_note": "The maximum number of subdivisions (400) has been achieved.\n  If increasing the limit yields no improvement it is advised to analyze \n  the integrand in order to determine the difficulties.  If the position of a \n  local difficulty can be determined (singularity, discontinuity) one will \n  probably gain from splitting up the interval and calling the integrator \n  on the subranges.  Perhaps a special-purpose integrator should be used.",
+      "scipy_quad_0_to_10000_abs_err": 0.2934763656823748,
+      "scipy_quad_0_to_1e+06": -5.760053700730383,
+      "scipy_quad_0_to_1e+06_note": "The maximum number of subdivisions (400) has been achieved.\n  If increasing the limit yields no improvement it is advised to analyze \n  the integrand in order to determine the difficulties.  If the position of a \n  local difficulty can be determined (singularity, discontinuity) one will \n  probably gain from splitting up the interval and calling the integrator \n  on the subranges.  Perhaps a special-purpose integrator should be used.",
+      "scipy_quad_0_to_1e+06_abs_err": 7.013367838045883,
+      "mpmath_quad_inf": -547857750.1500406,
+      "mpmath_quad_inf_abs_err": 547857751.4033548
+    }
+  ],
+  "fft1d_roundtrip": [
+    {
+      "n": 64,
+      "ooura_cdft_roundtrip_max_err": 2.220446049250313e-16,
+      "ooura_rdft_roundtrip_max_err": 2.220446049250313e-16,
+      "numpy_fft_complex_roundtrip_max_err": 1.4059824081336194e-16,
+      "numpy_rfft_roundtrip_max_err": 2.220446049250313e-16
+    },
+    {
+      "n": 256,
+      "ooura_cdft_roundtrip_max_err": 2.636779683484747e-16,
+      "ooura_rdft_roundtrip_max_err": 3.885780586188048e-16,
+      "numpy_fft_complex_roundtrip_max_err": 2.9766560853408183e-16,
+      "numpy_rfft_roundtrip_max_err": 3.3306690738754696e-16
+    },
+    {
+      "n": 1024,
+      "ooura_cdft_roundtrip_max_err": 3.8163916471489756e-16,
+      "ooura_rdft_roundtrip_max_err": 4.440892098500626e-16,
+      "numpy_fft_complex_roundtrip_max_err": 3.900241611376663e-16,
+      "numpy_rfft_roundtrip_max_err": 4.440892098500626e-16
+    },
+    {
+      "n": 4096,
+      "ooura_cdft_roundtrip_max_err": 6.661338147750939e-16,
+      "ooura_rdft_roundtrip_max_err": 6.106226635438361e-16,
+      "numpy_fft_complex_roundtrip_max_err": 6.714168792668024e-16,
+      "numpy_rfft_roundtrip_max_err": 5.551115123125783e-16
+    },
+    {
+      "n": 16384,
+      "ooura_cdft_roundtrip_max_err": 6.661338147750939e-16,
+      "ooura_rdft_roundtrip_max_err": 6.938893903907228e-16,
+      "numpy_fft_complex_roundtrip_max_err": 6.664464206592661e-16,
+      "numpy_rfft_roundtrip_max_err": 6.661338147750939e-16
+    },
+    {
+      "n": 65536,
+      "ooura_cdft_roundtrip_max_err": 8.326672684688674e-16,
+      "ooura_rdft_roundtrip_max_err": 8.881784197001252e-16,
+      "numpy_fft_complex_roundtrip_max_err": 8.976419547308034e-16,
+      "numpy_rfft_roundtrip_max_err": 9.992007221626409e-16
+    },
+    {
+      "n": 131072,
+      "ooura_cdft_roundtrip_max_err": 9.992007221626409e-16,
+      "ooura_rdft_roundtrip_max_err": 8.881784197001252e-16,
+      "numpy_fft_complex_roundtrip_max_err": 8.946327957674623e-16,
+      "numpy_rfft_roundtrip_max_err": 9.992007221626409e-16,
+      "numpy_note": "large_n_stress"
+    }
+  ],
+  "fft2d_roundtrip": [
+    {
+      "n1": 64,
+      "n2": 64,
+      "ooura_cdft2d_roundtrip_max_err": 5.551115123125783e-16,
+      "ooura_rdft2d_roundtrip_max_err": 7.771561172376096e-16,
+      "numpy_fft2d_roundtrip_max_err": 6.6638958103177755e-16
+    },
+    {
+      "n1": 256,
+      "n2": 128,
+      "ooura_cdft2d_roundtrip_max_err": 6.661338147750939e-16,
+      "ooura_rdft2d_roundtrip_max_err": 8.881784197001252e-16,
+      "numpy_fft2d_roundtrip_max_err": 7.664372319476336e-16
+    },
+    {
+      "n1": 512,
+      "n2": 512,
+      "ooura_cdft2d_roundtrip_max_err": 9.992007221626409e-16,
+      "ooura_rdft2d_roundtrip_max_err": 9.992007221626409e-16,
+      "numpy_fft2d_roundtrip_max_err": 8.535339112277674e-16
+    },
+    {
+      "n1": 1024,
+      "n2": 1024,
+      "ooura_cdft2d_roundtrip_max_err": 9.992007221626409e-16,
+      "ooura_rdft2d_roundtrip_max_err": 9.992007221626409e-16,
+      "numpy_fft2d_roundtrip_max_err": 9.994722894273052e-16
+    }
+  ]
+}

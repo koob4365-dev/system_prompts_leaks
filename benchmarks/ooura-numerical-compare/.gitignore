@@ -1,0 +1,4 @@
+bin/
+vendor/*.tgz
+results/pi.dat
+results/pi.log

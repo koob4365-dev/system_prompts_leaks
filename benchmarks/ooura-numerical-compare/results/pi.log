@@ -1,0 +1,18 @@
+PI calculation to estimate the FFT benchmarks
+nfft= 4096
+radix= 100000
+error_margin= 0.00741349
+calculating 20480 digits of PI...
+AGM iteration
+precision= 40
+precision= 80
+precision= 180
+precision= 340
+precision= 700
+precision= 1400
+precision= 2780
+precision= 5580
+precision= 11160
+precision= 22340
+floating point operation: 2.94912e+07 op.
+execution time: 0 sec. (real time)
