@@ -28,3 +28,5 @@ Outputs:
 | 1D/2D FFT | round-trip `cdft`/`rdft` | `numpy.fft` on identical PRNG data |
 
 Upstream: [Ooura FFT / intde](https://www.kurims.kyoto-u.ac.jp/~ooura/fft.html)
+
+**Site layout (cat photo vs π/AGM/FFT pages):** [docs/OOURA_SITE_CONTENT.md](docs/OOURA_SITE_CONTENT.md)
