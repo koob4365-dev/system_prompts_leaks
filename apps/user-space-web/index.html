@@ -200,7 +200,7 @@
     position: fixed;
     top: max(0.5rem, env(safe-area-inset-top));
     left: max(0.5rem, env(safe-area-inset-left));
-    z-index: 150;
+    z-index: 10001;
     border: none;
     border-radius: 8px;
     padding: 0.5rem 0.75rem;
@@ -482,6 +482,61 @@
         window.visualViewport.addEventListener("resize", syncKeyboardInset);
         window.visualViewport.addEventListener("scroll", syncKeyboardInset);
       }
+
+      function userSpaceHomeUrl() {
+        var path = location.pathname || "";
+        var homeFile = "index.html";
+        var homePath = homeFile;
+        if (path.indexOf("index.html") >= 0) {
+          homePath = path.slice(path.indexOf("index.html"));
+        } else if (path.indexOf("user-space.html") >= 0) {
+          homePath = path.replace(/user-space\.html$/i, homeFile);
+        } else if (path.indexOf("/") >= 0) {
+          homePath = path.replace(/[^/]+$/, "") + homeFile;
+        }
+        var q =
+          "boot=" + encodeURIComponent("Start User Space") +
+          "&mode=localhost";
+        return location.origin + homePath + "?" + q;
+      }
+
+      function exitToMainUserSpace() {
+        var home = userSpaceHomeUrl();
+        var payload = { type: "cursor-user-space-exit", action: "exit", url: home };
+        try {
+          if (window.webkit && window.webkit.messageHandlers) {
+            var ios = window.webkit.messageHandlers.cursorUserSpace ||
+              window.webkit.messageHandlers.userSpace;
+            if (ios && ios.postMessage) {
+              ios.postMessage(payload);
+            }
+          }
+        } catch (err) {}
+        try {
+          if (window.chrome && window.chrome.webview && window.chrome.webview.postMessage) {
+            window.chrome.webview.postMessage(JSON.stringify(payload));
+          }
+        } catch (err2) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, "*");
+          }
+        } catch (err3) {}
+        if (document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur();
+        }
+        var here = location.href.split("#")[0];
+        var target = home.split("#")[0];
+        if (here !== target) {
+          location.replace(home);
+          return;
+        }
+        if (typeof window.close === "function") {
+          window.close();
+        }
+      }
+
+      document.getElementById("btn-exit-user-space").addEventListener("click", exitToMainUserSpace);
     })();
   </script>
 </body>
