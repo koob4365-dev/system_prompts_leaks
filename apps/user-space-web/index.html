@@ -1,14 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>User Space</title>
-  <script>
-    location.replace("https://www.apple.com/");
-  </script>
+  <style>
+    :root {
+      --bg: #000;
+      --text: #f5f5f7;
+      --muted: #a1a1a6;
+      --link: #2997ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    main {
+      max-width: 22rem;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+    }
+    p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; margin: 0 0 1.25rem; }
+    a.apple {
+      display: inline-block;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: #0071e3;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a.apple:active { filter: brightness(0.92); }
+    .note { margin-top: 1rem; font-size: 0.75rem; color: var(--muted); }
+  </style>
 </head>
 <body>
-  <p><a href="https://www.apple.com/">Continue to Apple</a></p>
+  <main>
+    <h1>User Space · Default</h1>
+    <p>本页不加载自定义配置。请点下方按钮在系统浏览器中打开 Apple 官网（WebView 内无法自动跳转外站）。</p>
+    <a class="apple" href="https://www.apple.com/" target="_blank" rel="noopener noreferrer">打开 Apple 官网</a>
+    <p class="note">若按钮无反应，请复制链接：https://www.apple.com/</p>
+  </main>
 </body>
 </html>
