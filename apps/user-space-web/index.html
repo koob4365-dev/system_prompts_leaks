@@ -196,9 +196,30 @@
   #btn-undo { background: #334155; color: #e2e8f0; }
   #btn-cover { background: #334155; color: #e2e8f0; }
   #btn-send.safe-muted { background: #475569; color: #e2e8f0; }
+  #btn-exit-user-space {
+    position: fixed;
+    top: max(0.5rem, env(safe-area-inset-top));
+    left: max(0.5rem, env(safe-area-inset-left));
+    z-index: 150;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #0f172a;
+    background: var(--accent);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.safe-edit #btn-exit-user-space {
+    top: max(2.65rem, calc(env(safe-area-inset-top) + 2.1rem));
+  }
   </style>
 </head>
 <body>
+  <button type="button" id="btn-exit-user-space" title="退出当前页并返回 User Space 主界面">返回主空间</button>
   <div aria-hidden="true" id="cover-layer">
     <div id="cover-label">
       <span id="watcher-dot" title="Keystroke watcher"></span>
