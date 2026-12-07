@@ -432,10 +432,20 @@
       document.getElementById("btn-cover").addEventListener("click", commitDraftToCover);
       document.getElementById("btn-copy").addEventListener("click", copyToClipboard);
 
+      var isIOS =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       var inputBar = document.getElementById("input-bar");
+      /** Fixed bottom draft bar: iOS third-party IME cold start (e.g. Sogou) needs sync blur→focus in the user gesture. */
+      function focusBottomDraft() {
+        if (isIOS) {
+          input.blur();
+        }
+        input.focus({ preventScroll: true });
+      }
       function focusDraft(ev) {
         if (ev.target.closest("button")) return;
-        input.focus({ preventScroll: true });
+        focusBottomDraft();
       }
       inputBar.addEventListener("click", focusDraft);
       inputBar.addEventListener("touchend", function (ev) {
