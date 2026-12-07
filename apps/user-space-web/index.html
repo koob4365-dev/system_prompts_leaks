@@ -1,255 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>User Space · AI input</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>User Space</title>
   <style>
     :root {
-      --bg: #05080c;
-      --cover: #e2e8f0;
-      --muted: #64748b;
-      --line: #1e293b;
-      --accent: #38bdf8;
-      --panel: #0f172a;
-      --ok: #4ade80;
-      --warn: #fbbf24;
+      --bg: #000;
+      --text: #f5f5f7;
+      --muted: #a1a1a6;
+      --chrome-h: 2.75rem;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
-      height: 100%;
+      min-height: 100dvh;
       background: var(--bg);
-      color: var(--cover);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
     }
-    /* Full-screen cover layer for mirrored words */
-    #cover-layer {
+  /* WebView overlay band: sits in the top safe area under the system status bar (time/signal/battery stay on top). */
+    .webview-chrome {
       position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 1.25rem 1.25rem 5.5rem;
-      pointer-events: none;
-      z-index: 1;
-    }
-    #cover-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      margin-bottom: 0.5rem;
-    }
-    #cover-text {
-      flex: 1;
-      font-size: clamp(1.5rem, 5vw, 2.75rem);
-      font-weight: 600;
-      line-height: 1.25;
-      word-break: break-word;
-      white-space: pre-wrap;
-      align-content: center;
-      display: grid;
-      align-items: center;
-    }
-    #cover-text.empty {
-      color: var(--muted);
-      font-weight: 400;
-      font-size: clamp(1rem, 3vw, 1.35rem);
-    }
-    #config-drawer {
-      position: fixed;
+      z-index: 10000;
       top: 0;
-      right: 0;
-      width: min(320px, 90vw);
-      max-height: 45vh;
-      overflow: auto;
-      background: rgba(15, 23, 42, 0.92);
-      border-left: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      padding: 0.75rem 1rem;
-      font-size: 0.75rem;
-      z-index: 2;
-      pointer-events: auto;
-    }
-    #config-drawer h2 {
-      margin: 0 0 0.5rem;
-      font-size: 0.65rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-    }
-    #config-drawer ul { margin: 0; padding-left: 1rem; color: var(--muted); }
-    #config-drawer .var { font-family: ui-monospace, monospace; color: var(--accent); }
-    /* Bottom keyboard row */
-    #input-bar {
-      position: fixed;
       left: 0;
       right: 0;
-      bottom: 0;
-      z-index: 10;
-      background: var(--panel);
-      border-top: 2px solid var(--accent);
-      padding: 0.65rem 1rem  max(0.65rem, env(safe-area-inset-bottom));
+      min-height: calc(env(safe-area-inset-top, 0px) + var(--chrome-h));
+      padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0
+        max(12px, env(safe-area-inset-left, 0px));
       display: flex;
-      gap: 0.5rem;
       align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
     }
-    #prompt-char {
-      font-family: ui-monospace, monospace;
-      color: var(--accent);
-      font-size: 1.25rem;
-      flex-shrink: 0;
+    .webview-chrome a {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f5f5f7;
+      text-decoration: none;
+      font-size: 1rem;
+      line-height: 1;
+      -webkit-tap-highlight-color: transparent;
     }
-    #user-input {
-      flex: 1;
-      background: #020617;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      color: var(--cover);
-      font-size: 1.1rem;
-      font-family: ui-monospace, monospace;
-      padding: 0.65rem 0.75rem;
-      outline: none;
+    .webview-chrome a:active { background: rgba(255, 255, 255, 0.28); }
+    .webview-chrome a span { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.02em; }
+    .page {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 0px) + var(--chrome-h) + 1rem) 1.25rem
+        calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
     }
-    #user-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    main { max-width: 22rem; text-align: center; }
+    h1 { font-size: 1.35rem; font-weight: 600; margin: 0 0 0.5rem; }
+    p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; margin: 0 0 1.25rem; }
+    a.apple {
+      display: inline-block;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: #0071e3;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
     }
-  #btn-send, #btn-copy {
-    flex-shrink: 0;
-    border: none;
-    border-radius: 8px;
-    padding: 0.6rem 0.9rem;
-    font-size: 0.85rem;
-    cursor: pointer;
-    font-weight: 600;
-  }
-  #btn-send { background: var(--accent); color: #0f172a; }
-  #btn-copy { background: #334155; color: #e2e8f0; }
-  #status {
-    position: fixed;
-    bottom: 4.25rem;
-    left: 1rem;
-    right: 1rem;
-    font-size: 0.75rem;
-    color: var(--muted);
-    z-index: 5;
-  }
+    a.apple:active { filter: brightness(0.92); }
+    .note { margin-top: 1rem; font-size: 0.75rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div aria-hidden="true" id="cover-layer">
-    <div id="cover-label">On screen · mirror of your keystrokes</div>
-    <div id="cover-text" class="empty"></div>
+  <header class="webview-chrome" aria-label="WebView 顶栏快捷入口">
+    <a href="user-space.html" title="返回主空间" aria-label="返回主空间">←</a>
+    <a href="https://www.apple.com/" title="Apple 官网" aria-label="打开 Apple 官网">⌁</a>
+  </header>
+  <div class="page">
+    <main>
+      <h1>User Space · Default</h1>
+      <p>顶栏图标为纯链接跳转（无脚本）。点右侧打开 Apple 官网；若 WebView 拦截外站，请用下方同色按钮。</p>
+      <a class="apple" href="https://www.apple.com/">打开 Apple 官网</a>
+      <p class="note">无自动跳转；不使用 location.replace 或 script。</p>
+    </main>
   </div>
-
-  <aside id="config-drawer" aria-label="AI config">
-    <h2>AI config (names only)</h2>
-    <ul id="ai-vars"></ul>
-    <h2>Surfaces</h2>
-    <ul id="ai-stack">
-      <li>Cursor Cloud Agent</li>
-      <li>Cursor MCP (github, cloud)</li>
-      <li>Voice SendToCall when live</li>
-      <li>Leaks ref: Anthropic/claude-tag.md</li>
-    </ul>
-  </aside>
-
-  <p id="status"></p>
-
-  <form id="input-bar" autocomplete="off">
-    <span id="prompt-char">&gt;</span>
-    <input
-      id="user-input"
-      type="text"
-      enterkeyhint="send"
-      autocomplete="off"
-      autocapitalize="sentences"
-      placeholder="Type here — words cover the screen above"
-      autofocus
-    />
-    <button type="submit" id="btn-send">Enter</button>
-    <button type="button" id="btn-copy">Copy</button>
-  </form>
-
-  <script>
-    (function () {
-      var AI_VARS = [
-        "CURSOR_AGENT_URL",
-        "ANTHROPIC_API_KEY",
-        "OPENAI_API_KEY",
-        "GOOGLE_API_KEY",
-        "XAI_API_KEY",
-        "OPENROUTER_API_KEY",
-        "ANTIMETAL_API_KEY"
-      ];
-      var params = new URLSearchParams(window.location.search);
-      var boot = params.get("boot") || "Start User Space";
-      var cover = document.getElementById("cover-text");
-      var input = document.getElementById("user-input");
-      var status = document.getElementById("status");
-      var storageKey = "user-space-cover-v1";
-
-      function setCover(text) {
-        if (!text) {
-          cover.textContent = boot + " — start typing";
-          cover.classList.add("empty");
-        } else {
-          cover.textContent = text;
-          cover.classList.remove("empty");
-        }
-        try { localStorage.setItem(storageKey, text); } catch (e) {}
-      }
-
-      var list = document.getElementById("ai-vars");
-      AI_VARS.forEach(function (name) {
-        var li = document.createElement("li");
-        li.innerHTML = '<span class="var">' + name + "</span> · local UI only";
-        list.appendChild(li);
-      });
-
-      var saved = "";
-      try { saved = localStorage.getItem(storageKey) || ""; } catch (e) {}
-      if (saved) {
-        input.value = saved;
-        setCover(saved);
-      } else {
-        setCover("");
-        input.placeholder = boot + " — type your message here";
-      }
-
-      input.addEventListener("input", function () {
-        setCover(input.value);
-      });
-
-      document.getElementById("input-bar").addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        var text = input.value.trim();
-        if (!text) return;
-        setCover(text);
-        status.textContent = "Ready to paste into Cursor chat · " + new Date().toLocaleString();
-        try {
-          navigator.clipboard.writeText(text);
-          status.textContent += " (copied)";
-        } catch (e) {
-          status.textContent += " (copy failed — use Copy button)";
-        }
-      });
-
-      document.getElementById("btn-copy").addEventListener("click", function () {
-        var text = input.value;
-        if (!text) return;
-        setCover(text);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            status.textContent = "Copied to clipboard · " + new Date().toLocaleString();
-          });
-        }
-      });
-
-      window.addEventListener("focus", function () { input.focus(); });
-    })();
-  </script>
 </body>
 </html>
